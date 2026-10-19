@@ -11,7 +11,7 @@ New:
 - Organization Seal resource (read and revoke): List, Get, Get Image, Get Access Log, Get Applications, Revoke
 - Seal participants on signing request creates, Create Without Template Seals, and Remove Seal Participant
 - Allow Decline and Show Save for Later on signing requests, templates and workspace settings
-- Catalan (`ca`) in every language list; `declined` in the signing request status filter
+- Catalan (`ca`) in every language list
 - Seven seal webhook events (`organization_seal.*`, `signing_request.seal.*`) in the trigger and webhook operations
 - Company language, account owner, account owner email and website on Update (Partial) and Update (Full)
 

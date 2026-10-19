@@ -53,13 +53,16 @@ function shapeOf(parameter) {
 		default: parameter.default === undefined ? null : parameter.default,
 	};
 	// Display conditions besides resource/operation, so check-api can tell whether a new required parameter is
-	// reachable from a 0.1.2 workflow. Not compared: displayOptions may change freely.
-	const show = Object.fromEntries(
-		Object.entries(parameter.displayOptions?.show ?? {}).filter(
-			([key]) => key !== 'resource' && key !== 'operation' && !key.startsWith('@'),
-		),
-	);
-	if (Object.keys(show).length > 0) shape.show = show;
+	// reachable from a 0.1.2 workflow and whether a 0.1.2 parameter is still displayed where it was. The conditions
+	// themselves may change.
+	for (const kind of ['show', 'hide']) {
+		const conditions = Object.fromEntries(
+			Object.entries(parameter.displayOptions?.[kind] ?? {}).filter(
+				([key]) => key !== 'resource' && key !== 'operation' && !key.startsWith('@'),
+			),
+		);
+		if (Object.keys(conditions).length > 0) shape[kind] = conditions;
+	}
 	if (Array.isArray(parameter.options)) {
 		if (parameter.type === 'options' || parameter.type === 'multiOptions') {
 			shape.options = parameter.options.map((option) => option.value);

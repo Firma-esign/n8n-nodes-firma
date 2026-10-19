@@ -116,7 +116,8 @@ With **Document Source: Binary File**, the document is sent as base64 inside the
 
 - An upload ID is consumed by the create that uses it: upload once per create.
 - An upload that is never used expires after one hour. **Retry On Fail** on Document > Upload leaves such unused uploads behind; they are harmless.
-- The multi-document operations (Uploaded Document IDs, Add/Update/Reorder/Remove/Download Document) answer `404` for a company that is not on the multi-document path, and `409 MULTI_DOCUMENT_READ_ONLY` while document editing is suspended.
+- **Uploaded Document IDs** on a create: more than one ID answers `409 MULTI_DOCUMENT_READ_ONLY` for a company that is not on the multi-document path or while its multi-document editing is suspended.
+- The document operations (Add, Update, Reorder, Remove and Download Document) answer `404` for a signing request or template on the single-document path, and `409 MULTI_DOCUMENT_READ_ONLY` while its multi-document editing is suspended.
 
 ### Template Seals on Create
 

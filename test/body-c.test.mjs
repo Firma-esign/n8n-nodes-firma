@@ -295,3 +295,38 @@ test('AC3 mutation: a new required parameter with an empty default turns the che
 	});
 	assertTurnsRed(compatFailures(state), before, /^AC3 firma:webhook\.get\.extra: new required parameter/);
 });
+
+test('AC3 mutation: hiding a 0.1.2 parameter under its 0.1.2 values turns the check red', () => {
+	const before = compatFailures(current());
+	const state = current();
+	const binaryProperty = state.firma.properties.find(
+		(p) =>
+			p.name === 'binaryProperty' &&
+			p.displayOptions?.show?.resource?.includes('signingRequest') &&
+			p.displayOptions?.show?.operation?.includes('create'),
+	);
+	binaryProperty.displayOptions = {
+		...binaryProperty.displayOptions,
+		show: { ...binaryProperty.displayOptions.show, documentSource: ['documentIds'] },
+	};
+	assertTurnsRed(
+		compatFailures(state),
+		before,
+		/^AC3 firma:signingRequest\.create\.binaryProperty: no longer displayed when documentSource=binary/,
+	);
+});
+
+test('AC2 mutation: a misspelled parameter in a routing URL turns the check red', () => {
+	const before = apiFailures(current());
+	const state = current();
+	const selector = state.firma.properties.find(
+		(p) => p.name === 'operation' && p.displayOptions?.show?.resource?.includes('signingRequest'),
+	);
+	const download = selector.options.find((option) => option.value === 'downloadDocument');
+	download.routing.request.url = download.routing.request.url.replace('setDocumentId', 'setDocumentld');
+	assertTurnsRed(
+		apiFailures(state),
+		before,
+		/^AC2\(p\) signingRequest\.downloadDocument operation downloadDocument: \$parameter "setDocumentld" is not a parameter of this operation/,
+	);
+});

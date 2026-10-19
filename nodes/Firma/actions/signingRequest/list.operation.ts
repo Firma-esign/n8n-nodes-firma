@@ -199,7 +199,6 @@ export const fields: INodeProperties[] = [
 				type: 'multiOptions',
 				options: [
 					{ name: 'Cancelled', value: 'cancelled' },
-					{ name: 'Declined', value: 'declined' },
 					{ name: 'Deleted', value: 'deleted' },
 					{ name: 'Expired', value: 'expired' },
 					{ name: 'Finished', value: 'finished' },

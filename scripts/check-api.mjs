@@ -16,9 +16,12 @@
 //     (c) every spec-required body key of a routed operation is sent by some parameter or preSend key;
 //     (d) the shared webhook event constant equals the spec's events plus exactly the NOT_SENT_EVENTS, and the
 //         trigger, webhook create and webhook update lists equal the constant;
-//     (e) every language option list equals the spec's language codes.
+//     (e) every language option list equals the spec's language codes;
+//     (p) every $parameter an operation's routing reads (URL, query, body, send value, paginate) is a parameter of that
+//         resource and operation.
 // AC3 the built descriptions keep every 0.1.2 resource, operation, parameter, type, default and option value
-//     (RETIRED and NEW_REQUIRED_OK are the only exceptions).
+//     (RETIRED and NEW_REQUIRED_OK are the only exceptions), and every 0.1.2 parameter is still displayed wherever a
+//     0.1.2 workflow displayed it.
 
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -339,6 +342,23 @@ function walkParameters(parameters, visit, label = '') {
 	}
 }
 
+/** Every `$parameter.x` / `$parameter["x"]` an operation's routing reads, with where it is read. */
+export function parameterReferences(nodeOperation) {
+	const references = [];
+	const collect = (value, label) => {
+		if (typeof value === 'string') {
+			for (const match of value.matchAll(PARAMETER_READ)) references.push({ name: match[1] ?? match[2], label });
+		} else if (Array.isArray(value)) {
+			value.forEach((item) => collect(item, label));
+		} else if (value && typeof value === 'object') {
+			Object.values(value).forEach((item) => collect(item, label));
+		}
+	};
+	collect(nodeOperation.option.routing, `operation ${nodeOperation.operation}`);
+	walkParameters(nodeOperation.fields, (parameter, label) => collect(parameter.routing, label));
+	return references;
+}
+
 /** Every body / query key an operation sends through declarative routing. */
 export function routedKeys(nodeOperation) {
 	const keys = [];
@@ -434,6 +454,15 @@ export function checkApi({ firma, trigger, events, spec }) {
 		const key = routeKey(...entry.split(' '));
 		if (!specOps.has(key)) failures.push(`AC2(a) NOT_COVERED entry ${entry} is not a spec operation (stale)`);
 		else if (routed.has(key)) failures.push(`AC2(a) NOT_COVERED entry ${entry} is routed by ${routed.get(key)} (stale)`);
+	}
+
+	for (const nodeOperation of operations) {
+		const names = new Set(['resource', 'operation', ...nodeOperation.fields.map((field) => field.name)]);
+		for (const { name, label } of parameterReferences(nodeOperation)) {
+			if (!names.has(name)) {
+				failures.push(`AC2(p) ${nodeOperation.id} ${label}: $parameter "${name}" is not a parameter of this operation`);
+			}
+		}
 	}
 
 	const handlerOnlyUsed = new Set();
@@ -660,6 +689,88 @@ function newRequiredFailures(oldMap, newMap, label, operationKey) {
 	return failures;
 }
 
+const asList = (value) => (Array.isArray(value) ? value : [value]);
+const isPlainList = (list) => Array.isArray(list) && list.every((item) => item === null || typeof item !== 'object');
+
+// n8n's displayParameter for plain value lists: every `show` key must hold one of its values and no `hide` key may.
+// Condition objects (`_cnd`) are not evaluated and count as met.
+function isDisplayed(shape, values) {
+	for (const [key, allowed] of Object.entries(shape.show ?? {})) {
+		if (isPlainList(allowed) && !asList(values[key]).some((value) => allowed.includes(value))) return false;
+	}
+	for (const [key, denied] of Object.entries(shape.hide ?? {})) {
+		if (isPlainList(denied) && asList(values[key]).some((value) => denied.includes(value))) return false;
+	}
+	return true;
+}
+
+// The values a workflow holds: `assigned` selector values, every other parameter at its default. As in n8n, a
+// parameter that is not displayed holds no value, so the second pass keeps only displayed parameters.
+function resolveValues(map, assigned) {
+	let values = {};
+	for (let pass = 0; pass < 3; pass++) {
+		const next = {};
+		for (const [key, shape] of Object.entries(map)) {
+			const name = baseName(key);
+			if (name in next || (pass > 0 && !isDisplayed(shape, values))) continue;
+			next[name] = name in assigned ? assigned[name] : shape.default;
+		}
+		values = next;
+	}
+	return values;
+}
+
+function displayedNames(map, values) {
+	return new Set(
+		Object.entries(map)
+			.filter(([, shape]) => isDisplayed(shape, values))
+			.map(([key]) => baseName(key)),
+	);
+}
+
+// Every combination of the 0.1.2 values of the selectors (options and booleans of 0.1.2) that a display condition
+// of this operation reads, in 0.1.2 or now. Parameters new in this build stay at their defaults.
+function selectorAssignments(oldMap, newMap) {
+	const keys = new Set();
+	for (const shape of [...Object.values(oldMap), ...Object.values(newMap)]) {
+		for (const key of [...Object.keys(shape.show ?? {}), ...Object.keys(shape.hide ?? {})]) keys.add(key);
+	}
+	let assignments = [{}];
+	for (const key of keys) {
+		const shape = variantsOf(oldMap, key)[0];
+		if (!shape) continue;
+		let choices;
+		if (shape.type === 'boolean') choices = [true, false];
+		else if (shape.type === 'options') choices = [...new Set([shape.default, ...(shape.options ?? [])])];
+		else if (shape.type === 'multiOptions') choices = [shape.default, ...(shape.options ?? []).map((value) => [value])];
+		else continue;
+		assignments = assignments.flatMap((assignment) => choices.map((choice) => ({ ...assignment, [key]: choice })));
+		if (assignments.length > 512) return [{}];
+	}
+	return assignments;
+}
+
+function displayFailures(oldMap, newMap, label, operationKey) {
+	const failures = new Map();
+	for (const assignment of selectorAssignments(oldMap, newMap)) {
+		const before = displayedNames(oldMap, resolveValues(oldMap, assignment));
+		const after = displayedNames(newMap, resolveValues(newMap, assignment));
+		for (const name of before) {
+			if (after.has(name) || failures.has(name) || RETIRED.includes(`${operationKey}.${name}`)) continue;
+			if (variantsOf(newMap, name).length === 0) continue; // reported as removed
+			const conditionKeys = Object.values(variantsOf(oldMap, name)).flatMap((shape) => [
+				...Object.keys(shape.show ?? {}),
+				...Object.keys(shape.hide ?? {}),
+			]);
+			const where = conditionKeys.length
+				? [...new Set(conditionKeys)].map((key) => `${key}=${JSON.stringify(assignment[key] ?? null).replace(/^"|"$/g, '')}`).join(', ')
+				: 'the 0.1.2 defaults hold';
+			failures.set(name, `AC3 ${label}.${name}: no longer displayed when ${where} (displayed there in 0.1.2)`);
+		}
+	}
+	return [...failures.values()];
+}
+
 /** Compares a compat record of the current build with the 0.1.2 baseline. */
 export function checkCompat(baseline, current) {
 	const failures = [];
@@ -693,6 +804,7 @@ export function checkCompat(baseline, current) {
 				const operationKey = `${name}:${operationId}`;
 				failures.push(...mapFailures(oldMap, newMap, label, { operationKey }));
 				failures.push(...newRequiredFailures(oldMap, newMap, label, operationKey));
+				failures.push(...displayFailures(oldMap, newMap, label, operationKey));
 			}
 		}
 	}

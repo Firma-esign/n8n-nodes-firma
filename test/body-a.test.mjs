@@ -234,9 +234,12 @@ test('D2: Catalan is in the three T-A language lists', () => {
 	}
 });
 
-test('D3: declined is a signing request list status', () => {
+// D3 was reverted after review: the live API ignores status=declined on the multi-document path and refuses it with 400
+// on the production path, so the option is not offered (a published option value can never be removed).
+test('D3: declined is not offered as a signing request list status', () => {
 	const values = option(op('signingRequest/list').fields, 'filters', 'status').options.map((item) => item.value);
-	assert.ok(values.includes('declined'));
+	assert.ok(!values.includes('declined'));
+	assert.deepEqual([...values].sort(), ['cancelled', 'deleted', 'expired', 'finished', 'in_progress', 'not_sent']);
 });
 
 test('D6: template create and replaceDocument default the document source to binary', () => {

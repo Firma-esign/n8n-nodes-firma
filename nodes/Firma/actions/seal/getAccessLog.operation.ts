@@ -43,6 +43,7 @@ export const fields: INodeProperties[] = [
 			},
 		},
 		description: 'Max number of results to return',
+		hint: 'The API returns at most 100 per call',
 		routing: {
 			send: {
 				type: 'query',
