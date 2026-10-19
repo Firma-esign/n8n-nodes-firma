@@ -41,6 +41,19 @@ export const fields: INodeProperties[] = [
 		},
 		options: [
 			{
+				displayName: 'Allow Decline',
+				name: 'allowDecline',
+				type: 'boolean',
+				default: true,
+				description: 'Whether recipients can decline to sign',
+				routing: {
+					send: {
+						type: 'body',
+						property: 'settings.allow_decline',
+					},
+				},
+			},
+			{
 				displayName: 'Allow Download',
 				name: 'allowDownload',
 				type: 'boolean',
@@ -124,6 +137,19 @@ export const fields: INodeProperties[] = [
 					send: {
 						type: 'body',
 						property: 'settings.require_otp_verification',
+					},
+				},
+			},
+			{
+				displayName: 'Show Save for Later',
+				name: 'showSaveForLater',
+				type: 'boolean',
+				default: true,
+				description: 'Whether the signing page shows the Save & Finish Later button',
+				routing: {
+					send: {
+						type: 'body',
+						property: 'settings.show_save_for_later',
 					},
 				},
 			},

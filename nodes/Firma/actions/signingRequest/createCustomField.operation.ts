@@ -3,7 +3,7 @@ import type { INodeProperties, INodePropertyOptions } from 'n8n-workflow';
 export const description: INodePropertyOptions = {
 	name: 'Create Custom Field',
 	value: 'createCustomField',
-	description: 'Add a custom field to a signing request',
+	description: 'Add a custom field definition to a signing request',
 	action: 'Create custom field',
 	routing: {
 		request: {
@@ -28,7 +28,7 @@ export const fields: INodeProperties[] = [
 		},
 	},
 	{
-		displayName: 'Field Name',
+		displayName: 'Field Label',
 		name: 'fieldName',
 		type: 'string',
 		required: true,
@@ -39,30 +39,40 @@ export const fields: INodeProperties[] = [
 				operation: ['createCustomField'],
 			},
 		},
+		description: 'Display label of the custom field (1-100 characters)',
 		routing: {
 			send: {
 				type: 'body',
-				property: 'name',
+				property: 'field_label',
 			},
 		},
 	},
 	{
-		displayName: 'Field Value',
-		name: 'fieldValue',
-		type: 'string',
-		required: true,
-		default: '',
+		displayName: 'Additional Fields',
+		name: 'additionalFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
 		displayOptions: {
 			show: {
 				resource: ['signingRequest'],
 				operation: ['createCustomField'],
 			},
 		},
-		routing: {
-			send: {
-				type: 'body',
-				property: 'value',
+		options: [
+			{
+				displayName: 'Field Key',
+				name: 'fieldKey',
+				type: 'string',
+				default: '',
+				description: 'Machine-readable name (lowercase letters, digits and underscores, max 50 characters). Generated from the label when not set.',
+				routing: {
+					send: {
+						type: 'body',
+						property: 'field_name',
+					},
+				},
 			},
-		},
+		],
 	},
 ];

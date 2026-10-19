@@ -15,7 +15,7 @@ export const description: INodePropertyOptions = {
 
 export const fields: INodeProperties[] = [
 	{
-		displayName: 'Token',
+		displayName: 'JWT ID',
 		name: 'token',
 		type: 'string',
 		typeOptions: { password: true },
@@ -27,9 +27,9 @@ export const fields: INodeProperties[] = [
 				operation: ['revokeTemplateToken'],
 			},
 		},
-		description: 'The JWT token to revoke',
+		description: 'The ID of the token to revoke: `jwt_record_id` in the Generate Template Token output (not the token itself)',
 		routing: {
-			send: { type: 'body', property: 'token' },
+			send: { type: 'body', property: 'jwt_id' },
 		},
 	},
 ];

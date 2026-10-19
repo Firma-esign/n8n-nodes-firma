@@ -10,6 +10,8 @@ import type {
 import { NodeApiError, NodeConnectionTypes } from 'n8n-workflow';
 import { createHmac, timingSafeEqual } from 'crypto';
 
+import { webhookEventOptions, webhookEventsDescription } from './webhookEvents';
+
 const PRODUCTION_BASE_URL = 'https://api.firma.dev/functions/v1/signing-request-api';
 
 function getBaseUrl(credentials: { environment: string; customBaseUrl?: string }): string {
@@ -60,36 +62,8 @@ export class FirmaTrigger implements INodeType {
 				type: 'multiOptions',
 				required: true,
 				default: [],
-				options: [
-					{ name: 'Domain Verification Failed', value: 'domain.verification.failed' },
-					{ name: 'Domain Verified', value: 'domain.verified' },
-					{ name: 'Signing Request Cancelled', value: 'signing_request.cancelled' },
-					{ name: 'Signing Request Certificate Generated', value: 'signing_request.certificate.generated' },
-					{ name: 'Signing Request Completed', value: 'signing_request.completed' },
-					{ name: 'Signing Request Created', value: 'signing_request.created' },
-					{ name: 'Signing Request Deleted', value: 'signing_request.deleted' },
-					{ name: 'Signing Request Document Updated', value: 'signing_request.document.updated' },
-					{ name: 'Signing Request Expired', value: 'signing_request.expired' },
-					{ name: 'Signing Request Field Filled', value: 'signing_request.field.filled' },
-					{ name: 'Signing Request Recipient Added', value: 'signing_request.recipient.added' },
-					{ name: 'Signing Request Recipient Declined', value: 'signing_request.recipient.declined' },
-					{ name: 'Signing Request Recipient Identity Changed', value: 'signing_request.recipient.identity_changed' },
-					{ name: 'Signing Request Recipient Signed', value: 'signing_request.recipient.signed' },
-					{ name: 'Signing Request Recipient Updated', value: 'signing_request.recipient.updated' },
-					{ name: 'Signing Request Reminder Sent', value: 'signing_request.reminder.sent' },
-					{ name: 'Signing Request Sent', value: 'signing_request.sent' },
-					{ name: 'Signing Request Updated', value: 'signing_request.updated' },
-					{ name: 'Signing Request Viewed', value: 'signing_request.viewed' },
-					{ name: 'Template Created', value: 'template.created' },
-					{ name: 'Template Deleted', value: 'template.deleted' },
-					{ name: 'Template Field Added', value: 'template.field.added' },
-					{ name: 'Template Updated', value: 'template.updated' },
-					{ name: 'Template Used', value: 'template.used' },
-					{ name: 'Workspace Created', value: 'workspace.created' },
-					{ name: 'Workspace Deleted', value: 'workspace.deleted' },
-					{ name: 'Workspace Updated', value: 'workspace.updated' },
-				],
-				description: 'Which events to listen for (27 available)',
+				options: webhookEventOptions,
+				description: `Which events to listen for. ${webhookEventsDescription}.`,
 			},
 		],
 	};
@@ -127,7 +101,13 @@ export class FirmaTrigger implements INodeType {
 				const baseUrl = getBaseUrl(credentials as { environment: string; customBaseUrl?: string });
 				const webhookData = this.getWorkflowStaticData('node');
 
-				// Orphan recovery: check if a webhook with this URL already exists
+				// Orphan recovery: check if a webhook with this URL already exists. The list returns only
+				// company-level webhooks unless workspace_id is given; the url filter is a partial match.
+				const lookupQuery: IDataObject = { page_size: 200, url: webhookUrl };
+				if (workspaceId) {
+					lookupQuery.workspace_id = workspaceId;
+				}
+
 				try {
 					const existing = await this.helpers.httpRequestWithAuthentication.call(
 						this,
@@ -135,7 +115,7 @@ export class FirmaTrigger implements INodeType {
 						{
 							method: 'GET',
 							url: `${baseUrl}/webhooks`,
-							qs: { page_size: 200 },
+							qs: lookupQuery,
 							json: true,
 						},
 					) as { results?: Array<{ id: string; url: string }> };

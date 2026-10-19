@@ -1,6 +1,6 @@
 {
 	"name": "n8n-nodes-firma",
-	"version": "0.1.2",
+	"version": "0.2.0",
 	"description": "n8n community node for Firma.dev — electronic signature and document signing API",
 	"keywords": [
 		"n8n-community-node-package",
@@ -30,7 +30,8 @@
 		"lint": "eslint nodes credentials",
 		"lint:fix": "eslint nodes credentials --fix",
 		"prepublishOnly": "npm run build",
-		"scan": "npx @n8n/scan-community-package n8n-nodes-firma"
+		"scan": "npx @n8n/scan-community-package n8n-nodes-firma",
+		"test": "node scripts/check-api.mjs && node --test \"test/**/*.test.mjs\""
 	},
 	"files": [
 		"dist"

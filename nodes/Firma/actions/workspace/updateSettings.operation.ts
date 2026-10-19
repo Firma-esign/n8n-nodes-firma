@@ -41,6 +41,19 @@ export const fields: INodeProperties[] = [
 		},
 		options: [
 			{
+				displayName: 'Allow Decline',
+				name: 'allowDecline',
+				type: 'boolean',
+				default: true,
+				description: 'Whether signers see the Decline button',
+				routing: {
+					send: {
+						type: 'body',
+						property: 'allow_decline',
+					},
+				},
+			},
+			{
 				displayName: 'Allow Pre-Signing Download',
 				name: 'allowPresigningDownload',
 				type: 'boolean',
@@ -69,6 +82,7 @@ export const fields: INodeProperties[] = [
 				name: 'language',
 				type: 'string',
 				default: '',
+				description: 'Workspace language code for emails. One of: ca, cs, de, el, en, es, fr, it, nb, nl, pl, pt, ro, ru, sv.',
 				routing: {
 					send: {
 						type: 'body',
@@ -133,6 +147,19 @@ export const fields: INodeProperties[] = [
 					send: {
 						type: 'body',
 						property: 'show_qr_code',
+					},
+				},
+			},
+			{
+				displayName: 'Show Save for Later',
+				name: 'showSaveForLater',
+				type: 'boolean',
+				default: true,
+				description: 'Whether signers see the Save & Finish Later button',
+				routing: {
+					send: {
+						type: 'body',
+						property: 'show_save_for_later',
 					},
 				},
 			},

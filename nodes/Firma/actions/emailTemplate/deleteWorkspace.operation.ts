@@ -39,5 +39,6 @@ export const fields: INodeProperties[] = [
 				operation: ['deleteWorkspace'],
 			},
 		},
+		description: 'The email type to delete. One of: signing_invite, next_signer, resend_notification, signing_expired, signing_cancelled, signing_declined, signing_declined_admin, signing_completed, signer_identity_changed.',
 	},
 ];

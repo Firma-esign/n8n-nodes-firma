@@ -26,8 +26,9 @@ export const fields: INodeProperties[] = [
 				operation: ['generateSigningRequestToken'],
 			},
 		},
+		description: 'The ID of the signing request to open in the embedded signing view',
 		routing: {
-			send: { type: 'body', property: 'signing_request_id' },
+			send: { type: 'body', property: 'companies_workspaces_signing_requests_id' },
 		},
 	},
 ];

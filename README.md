@@ -2,7 +2,7 @@
 
 n8n community node for [Firma.dev](https://firma.dev) — electronic signature and document signing API.
 
-83 operations across 8 resources + a webhook trigger node. Fully declarative, zero runtime dependencies.
+96 operations across 10 resources + a webhook trigger node. Fully declarative, zero runtime dependencies.
 
 ## Installation
 
@@ -57,24 +57,32 @@ Without a secret, the trigger node will still receive events but cannot verify t
 
 | Resource | Operations | Description |
 |---|---|---|
-| **Signing Request** | List, Create, Create and Send, Get, Update (partial/full), Send, Cancel, Resend, Download, Get Audit, Get Users, Get Fields, Get Reminders, Delete, Custom Fields (list/create/delete) | Core signing workflow |
-| **Template** | List, Create, Get, Update (partial/full), Delete, Duplicate, Replace Document, Get Fields/Users/Reminders, Custom Fields (list/create/delete) | Reusable document templates |
+| **Signing Request** | List, Create, Create and Send, Get, Update (partial/full), Documents (add/update/reorder/remove/download), Send, Cancel, Resend, Download, Get Audit, Get Users, Get Fields, Get Reminders, Delete, Remove Seal Participant, Custom Fields (list/create/delete) | Core signing workflow |
+| **Template** | List, Create, Get, Update (partial/full), Delete, Duplicate, Replace Document, Documents (add/update/reorder/remove), Get Fields/Users/Reminders, Custom Fields (list/create/delete) | Reusable document templates |
+| **Document** | Upload | Upload a PDF or DOCX file (up to 50 MB) and get a document ID for creates and document operations |
+| **Organization Seal** | List, Get, Get Image, Get Access Log, Get Applications, Revoke | Read and revoke organization seals |
 | **Webhook** | List, Create, Get, Update, Delete, Test, Rotate Secret (company/workspace), Secret Status (company/workspace) | Webhook management |
 | **Workspace** | List, Create, Get, Update (partial/full), Get/Update Settings, API Key Regenerate/Expire, Custom Fields (list/create/update/delete) | Workspace administration |
-| **Company** | Get, Update (partial/full) | Company-level settings |
+| **Company** | Get, Update (partial/full) | Company details (name, account owner, website, language) |
 | **Domain** | List, Add, Get, Delete, Verify DNS, Verify Ownership, Finalize, Set Primary (company and workspace scopes) | Custom domain management |
 | **Email Template** | List, Upsert, Delete (company/workspace), Get Defaults, Get Placeholders | Email template customization |
 | **JWT** | Generate/Revoke Template Token, Generate/Revoke Signing Request Token | Embedded editor/signing tokens |
 
 ## Trigger Node
 
-The **Firma Trigger** node starts a workflow when a Firma event occurs. It supports all 27 webhook events:
+The **Firma Trigger** node starts a workflow when a Firma event occurs. It offers 34 webhook events, 26 of which Firma sends:
 
-- **Signing Request**: created, sent, viewed, completed, expired, cancelled, deleted, updated, certificate generated, reminder sent, field filled, document updated
-- **Recipients**: added, signed, declined, updated, identity changed
-- **Templates**: created, updated, deleted, field added, used
-- **Workspaces**: created, updated, deleted
+- **Signing Request**: created, sent, viewed, completed, expired, cancelled, deleted, updated, certificate generated, reminder sent, field filled\*, document updated\*
+- **Recipients**: added\*, signed, declined, updated\*, identity changed
+- **Seals on signing requests**: seal applied, seal paused, seal swapped
+- **Organization Seals**: created, updated, deleted, erased
+- **Templates**: created\*, updated, deleted\*, field added\*, used
+- **Workspaces**: created, updated, deleted\*
 - **Domains**: verified, verification failed
+
+\* Shown as **(Not Sent)** in the event list: the API accepts these subscriptions, but Firma does not currently send these events. They stay in the list so workflows that already selected them keep loading.
+
+The trigger looks for a webhook it registered earlier (same URL, same workspace) before creating a new one, so a restarted workflow reuses its subscription.
 
 ### HTTPS Required
 
@@ -104,7 +112,24 @@ Firma's write endpoints (Create, Create and Send, Send, Resend) have no idempote
 
 ### Document Upload
 
-Documents are sent as base64-encoded inline JSON, not multipart. When creating a signing request or template from a file, use a binary data node (e.g., Read Binary File) before the Firma node.
+With **Document Source: Binary File**, the document is sent as base64 inside the JSON request. Requests over 6 MB answer `413`, which a PDF reaches at roughly 4.5 MB. For larger files, and for multi-document requests, run **Document > Upload** first (PDF or DOCX, up to 50 MB) and pass the returned `document_id` to the create (**Uploaded Document IDs** takes up to 20, in document order) or to **Add Document**.
+
+- An upload ID is consumed by the create that uses it: upload once per create.
+- An upload that is never used expires after one hour. **Retry On Fail** on Document > Upload leaves such unused uploads behind; they are harmless.
+- The multi-document operations (Uploaded Document IDs, Add/Update/Reorder/Remove/Download Document) answer `404` for a company that is not on the multi-document path, and `409 MULTI_DOCUMENT_READ_ONLY` while document editing is suspended.
+
+### Template Seals on Create
+
+Since Firma API 01.39.01, a signing request created from a template inherits the template's organization seals and their seal-owned fields. Such a create can answer `409 SEAL_UNAVAILABLE` (a template seal was revoked or deleted) or `503 SEALS_DISABLED` (seals are not enabled). Turn on **Create Without Template Seals** to create without them, or set **Seal Participants** to replace them; seal participants and recipients share one signing order.
+
+### Upgrading from 0.1.x
+
+0.2.0 fixes operations that the API refused in 0.1.x. Saved workflows keep loading; a few need a value they did not have:
+
+- **Company > Update (Full)** now requires Account Owner, Account Owner Email and Website (the API requires all four fields).
+- **JWT > Revoke ... Token** takes the JWT ID from the generate output (`jwt_record_id` for templates, `jwt_id` for signing requests), not the token itself.
+- **Create Custom Field** on signing requests and templates creates a field definition: Field Label is sent as the label, and the old Field Value parameter is gone (the API has no value there). On workspaces, Field Value is the field's preset value.
+- **Email Template > Upsert** needs both Subject and Body.
 
 ### Download Returns a URL
 

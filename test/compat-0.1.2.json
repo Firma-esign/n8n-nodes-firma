@@ -1,0 +1,1998 @@
+{
+	"nodes": {
+		"firma": {
+			"resourceDefault": "signingRequest",
+			"resources": [
+				"company",
+				"domain",
+				"emailTemplate",
+				"jwt",
+				"signingRequest",
+				"template",
+				"webhook",
+				"workspace"
+			],
+			"operationDefaults": {
+				"company": "get",
+				"domain": "list",
+				"emailTemplate": "listCompany",
+				"jwt": "generateTemplateToken",
+				"signingRequest": "list",
+				"template": "list",
+				"webhook": "list",
+				"workspace": "list"
+			},
+			"operations": {
+				"company": [
+					"get",
+					"updatePartial",
+					"updateFull"
+				],
+				"domain": [
+					"list",
+					"add",
+					"get",
+					"delete",
+					"verifyDns",
+					"verifyOwnership",
+					"finalize",
+					"setPrimary"
+				],
+				"emailTemplate": [
+					"listCompany",
+					"upsertCompany",
+					"deleteCompany",
+					"listWorkspace",
+					"getWorkspace",
+					"upsertWorkspace",
+					"deleteWorkspace",
+					"getDefaults",
+					"getPlaceholders"
+				],
+				"jwt": [
+					"generateTemplateToken",
+					"revokeTemplateToken",
+					"generateSigningRequestToken",
+					"revokeSigningRequestToken"
+				],
+				"signingRequest": [
+					"list",
+					"create",
+					"createAndSend",
+					"get",
+					"updateProperties",
+					"updateFull",
+					"send",
+					"cancel",
+					"resend",
+					"download",
+					"getAudit",
+					"getUsers",
+					"getFields",
+					"getReminders",
+					"delete",
+					"listCustomFields",
+					"createCustomField",
+					"deleteCustomField"
+				],
+				"template": [
+					"list",
+					"create",
+					"get",
+					"updateProperties",
+					"updateFull",
+					"delete",
+					"duplicate",
+					"replaceDocument",
+					"getFields",
+					"getUsers",
+					"getReminders",
+					"listCustomFields",
+					"createCustomField",
+					"deleteCustomField"
+				],
+				"webhook": [
+					"list",
+					"create",
+					"get",
+					"update",
+					"delete",
+					"test",
+					"rotateSecretCompany",
+					"rotateSecretWorkspace",
+					"secretStatusCompany",
+					"secretStatusWorkspace"
+				],
+				"workspace": [
+					"list",
+					"create",
+					"get",
+					"updatePartial",
+					"updateFull",
+					"getSettings",
+					"updateSettings",
+					"apiKeyRegenerate",
+					"apiKeyExpire",
+					"listCustomFields",
+					"createCustomField",
+					"updateCustomField",
+					"deleteCustomField"
+				]
+			},
+			"params": {
+				"company.get": {},
+				"company.updatePartial": {
+					"updateFields": {
+						"type": "collection",
+						"required": false,
+						"default": {},
+						"children": {
+							"name": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							}
+						}
+					}
+				},
+				"company.updateFull": {
+					"name": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"domain.list": {
+					"scope": {
+						"type": "options",
+						"required": true,
+						"default": "company",
+						"options": [
+							"company",
+							"workspace"
+						]
+					},
+					"workspaceId": {
+						"type": "string",
+						"required": true,
+						"default": "",
+						"show": {
+							"scope": [
+								"workspace"
+							]
+						}
+					}
+				},
+				"domain.add": {
+					"scope": {
+						"type": "options",
+						"required": true,
+						"default": "company",
+						"options": [
+							"company",
+							"workspace"
+						]
+					},
+					"workspaceId": {
+						"type": "string",
+						"required": true,
+						"default": "",
+						"show": {
+							"scope": [
+								"workspace"
+							]
+						}
+					},
+					"domainName": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"domain.get": {
+					"scope": {
+						"type": "options",
+						"required": true,
+						"default": "company",
+						"options": [
+							"company",
+							"workspace"
+						]
+					},
+					"workspaceId": {
+						"type": "string",
+						"required": true,
+						"default": "",
+						"show": {
+							"scope": [
+								"workspace"
+							]
+						}
+					},
+					"domainId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"domain.delete": {
+					"scope": {
+						"type": "options",
+						"required": true,
+						"default": "company",
+						"options": [
+							"company",
+							"workspace"
+						]
+					},
+					"workspaceId": {
+						"type": "string",
+						"required": true,
+						"default": "",
+						"show": {
+							"scope": [
+								"workspace"
+							]
+						}
+					},
+					"domainId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"domain.verifyDns": {
+					"scope": {
+						"type": "options",
+						"required": true,
+						"default": "company",
+						"options": [
+							"company",
+							"workspace"
+						]
+					},
+					"workspaceId": {
+						"type": "string",
+						"required": true,
+						"default": "",
+						"show": {
+							"scope": [
+								"workspace"
+							]
+						}
+					},
+					"domainId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"domain.verifyOwnership": {
+					"scope": {
+						"type": "options",
+						"required": true,
+						"default": "company",
+						"options": [
+							"company",
+							"workspace"
+						]
+					},
+					"workspaceId": {
+						"type": "string",
+						"required": true,
+						"default": "",
+						"show": {
+							"scope": [
+								"workspace"
+							]
+						}
+					},
+					"domainId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"domain.finalize": {
+					"scope": {
+						"type": "options",
+						"required": true,
+						"default": "company",
+						"options": [
+							"company",
+							"workspace"
+						]
+					},
+					"workspaceId": {
+						"type": "string",
+						"required": true,
+						"default": "",
+						"show": {
+							"scope": [
+								"workspace"
+							]
+						}
+					},
+					"domainId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"domain.setPrimary": {
+					"scope": {
+						"type": "options",
+						"required": true,
+						"default": "company",
+						"options": [
+							"company",
+							"workspace"
+						]
+					},
+					"workspaceId": {
+						"type": "string",
+						"required": true,
+						"default": "",
+						"show": {
+							"scope": [
+								"workspace"
+							]
+						}
+					},
+					"domainId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"emailTemplate.listCompany": {},
+				"emailTemplate.upsertCompany": {
+					"emailType": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"templateFields": {
+						"type": "collection",
+						"required": false,
+						"default": {},
+						"children": {
+							"subject": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							},
+							"body": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							}
+						}
+					}
+				},
+				"emailTemplate.deleteCompany": {
+					"emailType": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"emailTemplate.listWorkspace": {
+					"workspaceId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"emailTemplate.getWorkspace": {
+					"workspaceId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"emailType": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"emailTemplate.upsertWorkspace": {
+					"workspaceId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"emailType": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"templateFields": {
+						"type": "collection",
+						"required": false,
+						"default": {},
+						"children": {
+							"subject": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							},
+							"body": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							}
+						}
+					}
+				},
+				"emailTemplate.deleteWorkspace": {
+					"workspaceId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"emailType": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"emailTemplate.getDefaults": {
+					"language": {
+						"type": "options",
+						"required": true,
+						"default": "en",
+						"options": [
+							"cs",
+							"nl",
+							"en",
+							"fr",
+							"de",
+							"el",
+							"it",
+							"nb",
+							"pl",
+							"pt",
+							"ro",
+							"ru",
+							"es",
+							"sv"
+						]
+					}
+				},
+				"emailTemplate.getPlaceholders": {},
+				"jwt.generateTemplateToken": {
+					"templateId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"jwt.revokeTemplateToken": {
+					"token": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"jwt.generateSigningRequestToken": {
+					"signingRequestId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"jwt.revokeSigningRequestToken": {
+					"token": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"signingRequest.list": {
+					"returnAll": {
+						"type": "boolean",
+						"required": false,
+						"default": false
+					},
+					"limit": {
+						"type": "number",
+						"required": false,
+						"default": 50,
+						"show": {
+							"returnAll": [
+								false
+							]
+						}
+					},
+					"filters": {
+						"type": "collection",
+						"required": false,
+						"default": {},
+						"children": {
+							"createdAfter": {
+								"type": "dateTime",
+								"required": false,
+								"default": ""
+							},
+							"createdBefore": {
+								"type": "dateTime",
+								"required": false,
+								"default": ""
+							},
+							"excludeDeleted": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"name": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							},
+							"signerEmail": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							},
+							"signerName": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							},
+							"sortBy": {
+								"type": "options",
+								"required": false,
+								"default": "created_on",
+								"options": [
+									"created_on",
+									"expiration_hours",
+									"finished_on",
+									"name",
+									"sent_on"
+								]
+							},
+							"sortOrder": {
+								"type": "options",
+								"required": false,
+								"default": "desc",
+								"options": [
+									"desc",
+									"asc"
+								]
+							},
+							"status": {
+								"type": "multiOptions",
+								"required": false,
+								"default": [],
+								"options": [
+									"cancelled",
+									"deleted",
+									"expired",
+									"finished",
+									"in_progress",
+									"not_sent"
+								]
+							}
+						}
+					}
+				},
+				"signingRequest.create": {
+					"name": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"documentSource": {
+						"type": "options",
+						"required": true,
+						"default": "template",
+						"options": [
+							"template",
+							"binary",
+							"documentId"
+						]
+					},
+					"templateId": {
+						"type": "string",
+						"required": true,
+						"default": "",
+						"show": {
+							"documentSource": [
+								"template"
+							]
+						}
+					},
+					"documentId": {
+						"type": "string",
+						"required": true,
+						"default": "",
+						"show": {
+							"documentSource": [
+								"documentId"
+							]
+						}
+					},
+					"binaryProperty": {
+						"type": "string",
+						"required": true,
+						"default": "data",
+						"show": {
+							"documentSource": [
+								"binary"
+							]
+						}
+					},
+					"recipients": {
+						"type": "fixedCollection",
+						"required": false,
+						"default": {},
+						"groups": {
+							"recipientValues": {
+								"company": {
+									"type": "string",
+									"required": false,
+									"default": ""
+								},
+								"designation": {
+									"type": "options",
+									"required": false,
+									"default": "signer",
+									"options": [
+										"signer",
+										"approver",
+										"cc"
+									]
+								},
+								"email": {
+									"type": "string",
+									"required": true,
+									"default": ""
+								},
+								"first_name": {
+									"type": "string",
+									"required": true,
+									"default": ""
+								},
+								"last_name": {
+									"type": "string",
+									"required": false,
+									"default": ""
+								},
+								"order": {
+									"type": "number",
+									"required": false,
+									"default": 0
+								},
+								"phone_number": {
+									"type": "string",
+									"required": false,
+									"default": ""
+								},
+								"title": {
+									"type": "string",
+									"required": false,
+									"default": ""
+								}
+							}
+						}
+					},
+					"additionalFields": {
+						"type": "collection",
+						"required": false,
+						"default": {},
+						"children": {
+							"description": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							},
+							"expirationHours": {
+								"type": "number",
+								"required": false,
+								"default": 0
+							},
+							"language": {
+								"type": "options",
+								"required": false,
+								"default": "en",
+								"options": [
+									"cs",
+									"nl",
+									"en",
+									"fr",
+									"de",
+									"el",
+									"it",
+									"nb",
+									"pl",
+									"pt",
+									"ro",
+									"ru",
+									"es",
+									"sv"
+								]
+							}
+						}
+					},
+					"settings": {
+						"type": "collection",
+						"required": false,
+						"default": {},
+						"children": {
+							"allow_download": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"allow_presigning_download": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"attach_pdf_on_finish": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"disable_guided_navigation": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"hand_drawn_only": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"require_otp_verification": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"send_cancellation_email": {
+								"type": "boolean",
+								"required": false,
+								"default": true
+							},
+							"send_expiration_email": {
+								"type": "boolean",
+								"required": false,
+								"default": true
+							},
+							"send_finish_email": {
+								"type": "boolean",
+								"required": false,
+								"default": true
+							},
+							"send_signing_email": {
+								"type": "boolean",
+								"required": false,
+								"default": true
+							},
+							"show_qr_code": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"use_signing_order": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							}
+						}
+					}
+				},
+				"signingRequest.createAndSend": {
+					"documentSource": {
+						"type": "options",
+						"required": true,
+						"default": "template",
+						"options": [
+							"template",
+							"binary",
+							"documentId"
+						]
+					},
+					"templateId": {
+						"type": "string",
+						"required": true,
+						"default": "",
+						"show": {
+							"documentSource": [
+								"template"
+							]
+						}
+					},
+					"documentId": {
+						"type": "string",
+						"required": true,
+						"default": "",
+						"show": {
+							"documentSource": [
+								"documentId"
+							]
+						}
+					},
+					"binaryProperty": {
+						"type": "string",
+						"required": true,
+						"default": "data",
+						"show": {
+							"documentSource": [
+								"binary"
+							]
+						}
+					},
+					"recipients": {
+						"type": "fixedCollection",
+						"required": false,
+						"default": {},
+						"groups": {
+							"recipientValues": {
+								"company": {
+									"type": "string",
+									"required": false,
+									"default": ""
+								},
+								"designation": {
+									"type": "options",
+									"required": false,
+									"default": "signer",
+									"options": [
+										"signer",
+										"approver",
+										"cc"
+									]
+								},
+								"email": {
+									"type": "string",
+									"required": true,
+									"default": ""
+								},
+								"first_name": {
+									"type": "string",
+									"required": true,
+									"default": ""
+								},
+								"last_name": {
+									"type": "string",
+									"required": false,
+									"default": ""
+								},
+								"order": {
+									"type": "number",
+									"required": false,
+									"default": 0
+								},
+								"phone_number": {
+									"type": "string",
+									"required": false,
+									"default": ""
+								},
+								"title": {
+									"type": "string",
+									"required": false,
+									"default": ""
+								}
+							}
+						}
+					},
+					"settings": {
+						"type": "collection",
+						"required": false,
+						"default": {},
+						"children": {
+							"allow_download": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"allow_presigning_download": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"attach_pdf_on_finish": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"disable_guided_navigation": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"hand_drawn_only": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"require_otp_verification": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"send_cancellation_email": {
+								"type": "boolean",
+								"required": false,
+								"default": true
+							},
+							"send_expiration_email": {
+								"type": "boolean",
+								"required": false,
+								"default": true
+							},
+							"send_finish_email": {
+								"type": "boolean",
+								"required": false,
+								"default": true
+							},
+							"send_signing_email": {
+								"type": "boolean",
+								"required": false,
+								"default": true
+							},
+							"show_qr_code": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"use_signing_order": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							}
+						}
+					},
+					"name": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"additionalFields": {
+						"type": "collection",
+						"required": false,
+						"default": {},
+						"children": {
+							"description": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							},
+							"expirationHours": {
+								"type": "number",
+								"required": false,
+								"default": 0
+							},
+							"language": {
+								"type": "options",
+								"required": false,
+								"default": "en",
+								"options": [
+									"cs",
+									"nl",
+									"en",
+									"fr",
+									"de",
+									"el",
+									"it",
+									"nb",
+									"pl",
+									"pt",
+									"ro",
+									"ru",
+									"es",
+									"sv"
+								]
+							}
+						}
+					}
+				},
+				"signingRequest.get": {
+					"signingRequestId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"signingRequest.updateProperties": {
+					"signingRequestId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"updateFields": {
+						"type": "collection",
+						"required": false,
+						"default": {},
+						"children": {
+							"allowDownload": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"attachPdfOnFinish": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"description": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							},
+							"expirationHours": {
+								"type": "number",
+								"required": false,
+								"default": 0
+							},
+							"handDrawnOnly": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"name": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							},
+							"requireOtpVerification": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							}
+						}
+					}
+				},
+				"signingRequest.updateFull": {
+					"signingRequestId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"name": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"additionalFields": {
+						"type": "collection",
+						"required": false,
+						"default": {},
+						"children": {
+							"description": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							},
+							"expirationHours": {
+								"type": "number",
+								"required": false,
+								"default": 0
+							}
+						}
+					}
+				},
+				"signingRequest.send": {
+					"signingRequestId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"signingRequest.cancel": {
+					"signingRequestId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"reason": {
+						"type": "string",
+						"required": false,
+						"default": ""
+					},
+					"notifySigners": {
+						"type": "boolean",
+						"required": false,
+						"default": true
+					}
+				},
+				"signingRequest.resend": {
+					"signingRequestId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"recipientIds": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"customMessage": {
+						"type": "string",
+						"required": false,
+						"default": ""
+					}
+				},
+				"signingRequest.download": {
+					"signingRequestId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"signingRequest.getAudit": {
+					"signingRequestId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"signingRequest.getUsers": {
+					"signingRequestId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"signingRequest.getFields": {
+					"signingRequestId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"signingRequest.getReminders": {
+					"signingRequestId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"signingRequest.delete": {
+					"signingRequestId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"signingRequest.listCustomFields": {
+					"signingRequestId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"signingRequest.createCustomField": {
+					"signingRequestId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"fieldName": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"fieldValue": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"signingRequest.deleteCustomField": {
+					"signingRequestId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"customFieldId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"template.list": {
+					"returnAll": {
+						"type": "boolean",
+						"required": false,
+						"default": false
+					},
+					"limit": {
+						"type": "number",
+						"required": false,
+						"default": 50,
+						"show": {
+							"returnAll": [
+								false
+							]
+						}
+					}
+				},
+				"template.create": {
+					"name": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"binaryProperty": {
+						"type": "string",
+						"required": true,
+						"default": "data"
+					},
+					"additionalFields": {
+						"type": "collection",
+						"required": false,
+						"default": {},
+						"children": {
+							"description": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							},
+							"expirationHours": {
+								"type": "number",
+								"required": false,
+								"default": 0
+							}
+						}
+					},
+					"settings": {
+						"type": "collection",
+						"required": false,
+						"default": {},
+						"children": {
+							"allow_download": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"allow_presigning_download": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"attach_pdf_on_finish": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"hand_drawn_only": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"require_otp_verification": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							}
+						}
+					}
+				},
+				"template.get": {
+					"templateId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"template.updateProperties": {
+					"templateId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"updateFields": {
+						"type": "collection",
+						"required": false,
+						"default": {},
+						"children": {
+							"name": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							},
+							"description": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							},
+							"expirationHours": {
+								"type": "number",
+								"required": false,
+								"default": 0
+							}
+						}
+					}
+				},
+				"template.updateFull": {
+					"templateId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"name": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"additionalFields": {
+						"type": "collection",
+						"required": false,
+						"default": {},
+						"children": {
+							"description": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							},
+							"expirationHours": {
+								"type": "number",
+								"required": false,
+								"default": 0
+							}
+						}
+					}
+				},
+				"template.delete": {
+					"templateId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"template.duplicate": {
+					"templateId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"name": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"additionalFields": {
+						"type": "collection",
+						"required": false,
+						"default": {},
+						"children": {
+							"language": {
+								"type": "options",
+								"required": false,
+								"default": "en",
+								"options": [
+									"cs",
+									"nl",
+									"en",
+									"fr",
+									"de",
+									"el",
+									"it",
+									"nb",
+									"pl",
+									"pt",
+									"ro",
+									"ru",
+									"es",
+									"sv"
+								]
+							},
+							"workspaceId": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							}
+						}
+					}
+				},
+				"template.replaceDocument": {
+					"templateId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"binaryProperty": {
+						"type": "string",
+						"required": true,
+						"default": "data"
+					}
+				},
+				"template.getFields": {
+					"templateId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"template.getUsers": {
+					"templateId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"template.getReminders": {
+					"templateId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"template.listCustomFields": {
+					"templateId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"template.createCustomField": {
+					"templateId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"fieldName": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"fieldValue": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"template.deleteCustomField": {
+					"templateId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"customFieldId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"webhook.list": {
+					"returnAll": {
+						"type": "boolean",
+						"required": false,
+						"default": false
+					},
+					"limit": {
+						"type": "number",
+						"required": false,
+						"default": 50,
+						"show": {
+							"returnAll": [
+								false
+							]
+						}
+					},
+					"filters": {
+						"type": "collection",
+						"required": false,
+						"default": {},
+						"children": {
+							"workspaceId": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							}
+						}
+					}
+				},
+				"webhook.create": {
+					"url": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"events": {
+						"type": "multiOptions",
+						"required": true,
+						"default": [],
+						"options": [
+							"domain.verification.failed",
+							"domain.verified",
+							"signing_request.cancelled",
+							"signing_request.certificate.generated",
+							"signing_request.completed",
+							"signing_request.created",
+							"signing_request.deleted",
+							"signing_request.document.updated",
+							"signing_request.expired",
+							"signing_request.field.filled",
+							"signing_request.recipient.added",
+							"signing_request.recipient.declined",
+							"signing_request.recipient.identity_changed",
+							"signing_request.recipient.signed",
+							"signing_request.recipient.updated",
+							"signing_request.reminder.sent",
+							"signing_request.sent",
+							"signing_request.updated",
+							"signing_request.viewed",
+							"template.created",
+							"template.deleted",
+							"template.field.added",
+							"template.updated",
+							"template.used",
+							"workspace.created",
+							"workspace.deleted",
+							"workspace.updated"
+						]
+					},
+					"additionalFields": {
+						"type": "collection",
+						"required": false,
+						"default": {},
+						"children": {
+							"description": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							},
+							"workspaceId": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							},
+							"enabled": {
+								"type": "boolean",
+								"required": false,
+								"default": true
+							}
+						}
+					}
+				},
+				"webhook.get": {
+					"webhookId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"webhook.update": {
+					"webhookId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"updateFields": {
+						"type": "collection",
+						"required": false,
+						"default": {},
+						"children": {
+							"url": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							},
+							"events": {
+								"type": "multiOptions",
+								"required": false,
+								"default": [],
+								"options": [
+									"domain.verification.failed",
+									"domain.verified",
+									"signing_request.cancelled",
+									"signing_request.certificate.generated",
+									"signing_request.completed",
+									"signing_request.created",
+									"signing_request.deleted",
+									"signing_request.document.updated",
+									"signing_request.expired",
+									"signing_request.field.filled",
+									"signing_request.recipient.added",
+									"signing_request.recipient.declined",
+									"signing_request.recipient.identity_changed",
+									"signing_request.recipient.signed",
+									"signing_request.recipient.updated",
+									"signing_request.reminder.sent",
+									"signing_request.sent",
+									"signing_request.updated",
+									"signing_request.viewed",
+									"template.created",
+									"template.deleted",
+									"template.field.added",
+									"template.updated",
+									"template.used",
+									"workspace.created",
+									"workspace.deleted",
+									"workspace.updated"
+								]
+							},
+							"description": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							},
+							"enabled": {
+								"type": "boolean",
+								"required": false,
+								"default": true
+							}
+						}
+					}
+				},
+				"webhook.delete": {
+					"webhookId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"webhook.test": {
+					"webhookId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"webhook.rotateSecretCompany": {},
+				"webhook.rotateSecretWorkspace": {
+					"workspaceId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"webhook.secretStatusCompany": {},
+				"webhook.secretStatusWorkspace": {
+					"workspaceId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"workspace.list": {
+					"returnAll": {
+						"type": "boolean",
+						"required": false,
+						"default": false
+					},
+					"limit": {
+						"type": "number",
+						"required": false,
+						"default": 50,
+						"show": {
+							"returnAll": [
+								false
+							]
+						}
+					},
+					"filters": {
+						"type": "collection",
+						"required": false,
+						"default": {},
+						"children": {
+							"createdAfter": {
+								"type": "dateTime",
+								"required": false,
+								"default": ""
+							},
+							"createdBefore": {
+								"type": "dateTime",
+								"required": false,
+								"default": ""
+							},
+							"name": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							},
+							"sortBy": {
+								"type": "options",
+								"required": false,
+								"default": "created_on",
+								"options": [
+									"created_on",
+									"name",
+									"protected"
+								]
+							},
+							"sortOrder": {
+								"type": "options",
+								"required": false,
+								"default": "desc",
+								"options": [
+									"desc",
+									"asc"
+								]
+							}
+						}
+					}
+				},
+				"workspace.create": {
+					"name": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"workspace.get": {
+					"workspaceId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"workspace.updatePartial": {
+					"workspaceId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"updateFields": {
+						"type": "collection",
+						"required": false,
+						"default": {},
+						"children": {
+							"name": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							}
+						}
+					}
+				},
+				"workspace.updateFull": {
+					"workspaceId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"name": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"workspace.getSettings": {
+					"workspaceId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"workspace.updateSettings": {
+					"workspaceId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"settings": {
+						"type": "collection",
+						"required": false,
+						"default": {},
+						"children": {
+							"allowPresigningDownload": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"disableGuidedNavigation": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"language": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							},
+							"requireOtpVerification": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"requireTermsAcceptance": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"showCreditCostInEditor": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"showPartialWatermark": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"showQrCode": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"showSignatureFrame": {
+								"type": "boolean",
+								"required": false,
+								"default": false
+							},
+							"signingRequestEmailBody": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							},
+							"signingRequestEmailHeader": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							},
+							"teamEmail": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							},
+							"timezone": {
+								"type": "string",
+								"required": false,
+								"default": ""
+							}
+						}
+					}
+				},
+				"workspace.apiKeyRegenerate": {
+					"workspaceId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"workspace.apiKeyExpire": {
+					"workspaceId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"workspace.listCustomFields": {
+					"workspaceId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"workspace.createCustomField": {
+					"workspaceId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"fieldName": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"fieldValue": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				},
+				"workspace.updateCustomField": {
+					"workspaceId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"customFieldId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"fieldName": {
+						"type": "string",
+						"required": false,
+						"default": ""
+					},
+					"fieldValue": {
+						"type": "string",
+						"required": false,
+						"default": ""
+					}
+				},
+				"workspace.deleteCustomField": {
+					"workspaceId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"customFieldId": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					}
+				}
+			}
+		},
+		"firmaTrigger": {
+			"params": {
+				"_": {
+					"workspaceId": {
+						"type": "string",
+						"required": false,
+						"default": ""
+					},
+					"events": {
+						"type": "multiOptions",
+						"required": true,
+						"default": [],
+						"options": [
+							"domain.verification.failed",
+							"domain.verified",
+							"signing_request.cancelled",
+							"signing_request.certificate.generated",
+							"signing_request.completed",
+							"signing_request.created",
+							"signing_request.deleted",
+							"signing_request.document.updated",
+							"signing_request.expired",
+							"signing_request.field.filled",
+							"signing_request.recipient.added",
+							"signing_request.recipient.declined",
+							"signing_request.recipient.identity_changed",
+							"signing_request.recipient.signed",
+							"signing_request.recipient.updated",
+							"signing_request.reminder.sent",
+							"signing_request.sent",
+							"signing_request.updated",
+							"signing_request.viewed",
+							"template.created",
+							"template.deleted",
+							"template.field.added",
+							"template.updated",
+							"template.used",
+							"workspace.created",
+							"workspace.deleted",
+							"workspace.updated"
+						]
+					}
+				}
+			}
+		}
+	},
+	"credentials": {
+		"firmaApi": {
+			"params": {
+				"_": {
+					"apiKey": {
+						"type": "string",
+						"required": true,
+						"default": ""
+					},
+					"environment": {
+						"type": "options",
+						"required": false,
+						"default": "production",
+						"options": [
+							"production",
+							"custom"
+						]
+					},
+					"customBaseUrl": {
+						"type": "string",
+						"required": false,
+						"default": "",
+						"show": {
+							"environment": [
+								"custom"
+							]
+						}
+					},
+					"webhookSecret": {
+						"type": "string",
+						"required": false,
+						"default": ""
+					}
+				}
+			}
+		}
+	}
+}

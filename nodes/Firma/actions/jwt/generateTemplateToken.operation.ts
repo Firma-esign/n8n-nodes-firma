@@ -26,8 +26,9 @@ export const fields: INodeProperties[] = [
 				operation: ['generateTemplateToken'],
 			},
 		},
+		description: 'The ID of the template to open in the embedded editor',
 		routing: {
-			send: { type: 'body', property: 'template_id' },
+			send: { type: 'body', property: 'companies_workspaces_templates_id' },
 		},
 	},
 ];

@@ -8,6 +8,10 @@ import * as updateFull from './updateFull.operation';
 import * as deleteTemplate from './delete.operation';
 import * as duplicate from './duplicate.operation';
 import * as replaceDocument from './replaceDocument.operation';
+import * as addDocument from './addDocument.operation';
+import * as updateDocument from './updateDocument.operation';
+import * as reorderDocuments from './reorderDocuments.operation';
+import * as removeDocument from './removeDocument.operation';
 import * as getFields from './getFields.operation';
 import * as getUsers from './getUsers.operation';
 import * as getReminders from './getReminders.operation';
@@ -34,6 +38,10 @@ export const operationSelector: INodeProperties = {
 		deleteTemplate.description,
 		duplicate.description,
 		replaceDocument.description,
+		addDocument.description,
+		updateDocument.description,
+		reorderDocuments.description,
+		removeDocument.description,
 		getFields.description,
 		getUsers.description,
 		getReminders.description,
@@ -53,6 +61,10 @@ export const fields: INodeProperties[] = [
 	...deleteTemplate.fields,
 	...duplicate.fields,
 	...replaceDocument.fields,
+	...addDocument.fields,
+	...updateDocument.fields,
+	...reorderDocuments.fields,
+	...removeDocument.fields,
 	...getFields.fields,
 	...getUsers.fields,
 	...getReminders.fields,

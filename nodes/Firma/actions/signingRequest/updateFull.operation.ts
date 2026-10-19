@@ -43,7 +43,7 @@ export const fields: INodeProperties[] = [
 		routing: {
 			send: {
 				type: 'body',
-				property: 'name',
+				property: 'signing_request_properties.name',
 			},
 		},
 	},
@@ -68,7 +68,7 @@ export const fields: INodeProperties[] = [
 				routing: {
 					send: {
 						type: 'body',
-						property: 'description',
+						property: 'signing_request_properties.description',
 					},
 				},
 			},
@@ -80,7 +80,7 @@ export const fields: INodeProperties[] = [
 				routing: {
 					send: {
 						type: 'body',
-						property: 'expiration_hours',
+						property: 'signing_request_properties.expiration_hours',
 					},
 				},
 			},

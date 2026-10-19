@@ -9,9 +9,11 @@ import * as template from './actions/template';
 import * as webhook from './actions/webhook';
 import * as workspace from './actions/workspace';
 import * as company from './actions/company';
+import * as document from './actions/document';
 import * as domain from './actions/domain';
 import * as emailTemplate from './actions/emailTemplate';
 import * as jwt from './actions/jwt';
+import * as seal from './actions/seal';
 
 export class Firma implements INodeType {
 	description: INodeTypeDescription = {
@@ -49,9 +51,11 @@ export class Firma implements INodeType {
 				noDataExpression: true,
 				options: [
 					{ name: 'Company', value: 'company' },
+					{ name: 'Document', value: 'document' },
 					{ name: 'Domain', value: 'domain' },
 					{ name: 'Email Template', value: 'emailTemplate' },
 					{ name: 'JWT', value: 'jwt' },
+					{ name: 'Organization Seal', value: 'seal' },
 					{ name: 'Signing Request', value: 'signingRequest' },
 					{ name: 'Template', value: 'template' },
 					{ name: 'Webhook', value: 'webhook' },
@@ -61,12 +65,16 @@ export class Firma implements INodeType {
 			},
 			company.operationSelector,
 			...company.fields,
+			document.operationSelector,
+			...document.fields,
 			domain.operationSelector,
 			...domain.fields,
 			emailTemplate.operationSelector,
 			...emailTemplate.fields,
 			jwt.operationSelector,
 			...jwt.fields,
+			seal.operationSelector,
+			...seal.fields,
 			signingRequest.operationSelector,
 			...signingRequest.fields,
 			template.operationSelector,

@@ -26,7 +26,7 @@ export const fields: INodeProperties[] = [
 				operation: ['upsertCompany'],
 			},
 		},
-		description: 'The email type identifier (e.g. signing_request, completion)',
+		description: 'The email type. One of: signing_invite, next_signer, resend_notification, signing_expired, signing_cancelled, signing_declined, signing_declined_admin, signing_completed, signer_identity_changed.',
 	},
 	{
 		displayName: 'Template Fields',
@@ -46,6 +46,7 @@ export const fields: INodeProperties[] = [
 				name: 'subject',
 				type: 'string',
 				default: '',
+				description: 'Email subject (max 500 characters). The API requires both Subject and Body.',
 				routing: {
 					send: { type: 'body', property: 'subject' },
 				},
@@ -56,6 +57,7 @@ export const fields: INodeProperties[] = [
 				type: 'string',
 				typeOptions: { rows: 5 },
 				default: '',
+				description: 'Email body HTML (max 50,000 characters). The API requires both Subject and Body.',
 				routing: {
 					send: { type: 'body', property: 'body' },
 				},

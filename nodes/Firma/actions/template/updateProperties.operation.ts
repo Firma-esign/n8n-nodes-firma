@@ -41,15 +41,15 @@ export const fields: INodeProperties[] = [
 		},
 		options: [
 			{
-				displayName: 'Name',
-				name: 'name',
-				type: 'string',
-				default: '',
-				description: 'New name for the template (1-255 characters)',
+				displayName: 'Allow Decline',
+				name: 'allowDecline',
+				type: 'boolean',
+				default: true,
+				description: 'Whether recipients can decline to sign',
 				routing: {
 					send: {
 						type: 'body',
-						property: 'name',
+						property: 'settings.allow_decline',
 					},
 				},
 			},
@@ -74,6 +74,32 @@ export const fields: INodeProperties[] = [
 					send: {
 						type: 'body',
 						property: 'expiration_hours',
+					},
+				},
+			},
+			{
+				displayName: 'Name',
+				name: 'name',
+				type: 'string',
+				default: '',
+				description: 'New name for the template (1-255 characters)',
+				routing: {
+					send: {
+						type: 'body',
+						property: 'name',
+					},
+				},
+			},
+			{
+				displayName: 'Show Save for Later',
+				name: 'showSaveForLater',
+				type: 'boolean',
+				default: true,
+				description: 'Whether the signing page shows the Save & Finish Later button',
+				routing: {
+					send: {
+						type: 'body',
+						property: 'settings.show_save_for_later',
 					},
 				},
 			},

@@ -39,6 +39,9 @@ jobs:
 
       - run: npm run lint
 
+      # API contract (vendored spec), 0.1.2 saved-workflow compatibility and offline body tests; needs the build
+      - run: npm test
+
       - name: Publish
         run: |
           [ -n "$NPM_TOKEN" ] && npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"

@@ -20,6 +20,7 @@ export const fields: INodeProperties[] = [
 		type: 'options',
 		required: true,
 		options: [
+			{ name: 'Catalan', value: 'ca' },
 			{ name: 'Czech', value: 'cs' },
 			{ name: 'Dutch', value: 'nl' },
 			{ name: 'English', value: 'en' },

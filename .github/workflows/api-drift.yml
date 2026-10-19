@@ -1,0 +1,29 @@
+# Checks the node against the LIVE Firma OpenAPI spec, so an API change fails here before the next node release.
+# The vendored test/openapi.json (used by `npm test`) only changes when someone re-vendors it.
+# docs.firma.dev/api-reference/openapi.json serves a stale 1.0.0 spec; app.firma.dev/openapi.json is current.
+
+name: API drift
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+jobs:
+  check-api:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - run: node scripts/check-api.mjs --spec https://app.firma.dev/openapi.json
