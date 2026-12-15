@@ -20,6 +20,32 @@ function getBaseUrl(credentials: { environment: string; customBaseUrl?: string }
 		: PRODUCTION_BASE_URL;
 }
 
+function isProtectedKeyRequired(error: unknown): boolean {
+	type ErrorResponse = { status?: number; data?: unknown; body?: unknown };
+	const requestError = error as {
+		httpCode?: string | number;
+		statusCode?: number;
+		context?: { data?: unknown };
+		cause?: { response?: ErrorResponse };
+		response?: ErrorResponse;
+		body?: unknown;
+	} | null | undefined;
+	// n8n stores parsed response bodies in context.data. Other errors may expose cause, response, or body.
+	const response = requestError?.cause?.response ?? requestError?.response;
+	const status = requestError?.httpCode ?? requestError?.statusCode ?? response?.status;
+	if (status !== '403' && status !== 403) return false;
+
+	let body = requestError?.context?.data ?? response?.data ?? response?.body ?? requestError?.body;
+	if (typeof body === 'string') {
+		try {
+			body = JSON.parse(body) as unknown;
+		} catch {
+			return false;
+		}
+	}
+	return (body as { code?: unknown } | null | undefined)?.code === 'PROTECTED_KEY_REQUIRED';
+}
+
 export class FirmaTrigger implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Firma Trigger',
@@ -54,7 +80,7 @@ export class FirmaTrigger implements INodeType {
 				name: 'workspaceId',
 				type: 'string',
 				default: '',
-				description: 'Scope webhook to a specific workspace. Without this, the webhook receives events for ALL workspaces in the company.',
+				description: 'Workspace the webhook belongs to. Leave empty only when the credential uses your account admin API key (the protected workspace key): the webhook is then account-wide. Other keys must fill this in.',
 			},
 			{
 				displayName: 'Events',
@@ -72,7 +98,8 @@ export class FirmaTrigger implements INodeType {
 		default: {
 			async checkExists(this: IHookFunctions): Promise<boolean> {
 				const webhookData = this.getWorkflowStaticData('node');
-				if (!webhookData.webhookId) return false;
+				const { webhookId } = webhookData;
+				if (!webhookId) return false;
 
 				const credentials = await this.getCredentials('firmaApi');
 				const baseUrl = getBaseUrl(credentials as { environment: string; customBaseUrl?: string });
@@ -80,12 +107,21 @@ export class FirmaTrigger implements INodeType {
 				try {
 					await this.helpers.httpRequestWithAuthentication.call(this, 'firmaApi', {
 						method: 'GET',
-						url: `${baseUrl}/webhooks/${webhookData.webhookId}`,
+						url: `${baseUrl}/webhooks/${webhookId}`,
+						json: true,
 					});
 					return true;
 				} catch (error) {
-					const statusCode = (error as { httpCode?: number }).httpCode;
-					if (statusCode === 404) {
+					if (isProtectedKeyRequired(error)) {
+						throw new NodeApiError(this.getNode(), {}, {
+							httpCode: '403',
+							message: `Firma.dev webhook ${webhookId} is account-wide: only your account admin API key can manage it. Ask an account admin to delete it in Firma.dev, or activate and then deactivate this workflow once with that key; then fill in Workspace ID and activate again.`,
+							description: `Webhook ${webhookId} was created without a Workspace ID. Ask an account admin to delete it in Firma.dev, or activate this workflow once with your account admin API key and then deactivate it. Then fill in Workspace ID and activate again.`,
+						});
+					}
+					const statusCode = String((error as { httpCode?: string | number }).httpCode);
+					if (statusCode === '404') {
+						this.logger.warn(`Firma.dev webhook ${webhookId} was not found; a new webhook will be created. If you switched this trigger to another Firma.dev account, delete webhook ${webhookId} in the previous account so it stops sending events here.`);
 						delete webhookData.webhookId;
 						return false;
 					}
@@ -154,16 +190,28 @@ export class FirmaTrigger implements INodeType {
 					body.workspace_id = workspaceId;
 				}
 
-				const response = await this.helpers.httpRequestWithAuthentication.call(
-					this,
-					'firmaApi',
-					{
-						method: 'POST',
-						url: `${baseUrl}/webhooks`,
-						body,
-						json: true,
-					},
-				);
+				let response: { id: string };
+				try {
+					response = await this.helpers.httpRequestWithAuthentication.call(
+						this,
+						'firmaApi',
+						{
+							method: 'POST',
+							url: `${baseUrl}/webhooks`,
+							body,
+							json: true,
+						},
+					);
+				} catch (error) {
+					if (isProtectedKeyRequired(error)) {
+						throw new NodeApiError(this.getNode(), {}, {
+							httpCode: '403',
+							message: 'Fill in Workspace ID, or use your account admin API key',
+							description: 'Firma.dev answered 403 PROTECTED_KEY_REQUIRED: only the account admin API key (the protected workspace key) can create an account-wide webhook. Enter the workspace ID of your API key in Workspace ID.',
+						});
+					}
+					throw new NodeApiError(this.getNode(), error as JsonObject);
+				}
 
 				webhookData.webhookId = response.id;
 				return true;
@@ -171,7 +219,8 @@ export class FirmaTrigger implements INodeType {
 
 			async delete(this: IHookFunctions): Promise<boolean> {
 				const webhookData = this.getWorkflowStaticData('node');
-				if (!webhookData.webhookId) return true;
+				const { webhookId } = webhookData;
+				if (!webhookId) return true;
 
 				const credentials = await this.getCredentials('firmaApi');
 				const baseUrl = getBaseUrl(credentials as { environment: string; customBaseUrl?: string });
@@ -179,13 +228,22 @@ export class FirmaTrigger implements INodeType {
 				try {
 					await this.helpers.httpRequestWithAuthentication.call(this, 'firmaApi', {
 						method: 'DELETE',
-						url: `${baseUrl}/webhooks/${webhookData.webhookId}`,
+						url: `${baseUrl}/webhooks/${webhookId}`,
+						json: true,
 					});
 				} catch (error) {
-					const statusCode = (error as { httpCode?: number }).httpCode;
-					if (statusCode !== 404) {
+					if (isProtectedKeyRequired(error)) {
+						throw new NodeApiError(this.getNode(), {}, {
+							httpCode: '403',
+							message: `Firma.dev webhook ${webhookId} is account-wide: only your account admin API key can delete it. Ask an account admin to delete it in Firma.dev, or deactivate this workflow once with that key.`,
+							description: `Webhook ${webhookId} was created without a Workspace ID. Ask an account admin to delete it in Firma.dev, or deactivate this workflow once with your account admin API key.`,
+						});
+					}
+					const statusCode = String((error as { httpCode?: string | number }).httpCode);
+					if (statusCode !== '404') {
 						throw new NodeApiError(this.getNode(), error as JsonObject);
 					}
+					this.logger.warn(`Firma.dev webhook ${webhookId} was not found when deactivating. If you switched this trigger to another Firma.dev account, delete webhook ${webhookId} in the previous account so it stops sending events.`);
 				}
 
 				delete webhookData.webhookId;

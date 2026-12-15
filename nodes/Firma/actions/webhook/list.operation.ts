@@ -5,7 +5,7 @@ import { firmaPagination } from '../../GenericFunctions';
 export const description: INodePropertyOptions = {
 	name: 'List',
 	value: 'list',
-	description: 'Get all webhooks. Without workspace_id, returns ONLY company-scoped webhooks.',
+	description: 'List webhooks for a workspace. Listing without a Workspace ID returns only account-wide webhooks and needs your account admin API key (the protected workspace key).',
 	action: 'List webhooks',
 	routing: {
 		request: {
@@ -84,7 +84,7 @@ export const fields: INodeProperties[] = [
 				name: 'workspaceId',
 				type: 'string',
 				default: '',
-				description: 'Filter by workspace. Without this, only company-scoped webhooks are returned.',
+				description: 'Filter by workspace. Leave empty to list only account-wide webhooks. This needs your account admin API key (the protected workspace key).',
 				routing: {
 					send: {
 						type: 'query',

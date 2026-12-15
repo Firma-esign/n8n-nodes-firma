@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1 (2026-12-15)
+
+- The Firma Trigger now explains how to fix `403 PROTECTED_KEY_REQUIRED` when activating an account-wide webhook. Fill in Workspace ID or use your account admin API key (the protected workspace key).
+- If a stored account-wide webhook blocks activation, the Firma Trigger names the webhook in the error and explains how to resolve it.
+- The Firma Trigger now logs a warning when a webhook is missing during activation or deactivation.
+- The trigger and Webhook Create explain when Workspace ID can be left empty. Webhook List explains that leaving it empty lists only account-wide webhooks and requires the account admin API key.
+- Webhook Rotate Secret (Company) and Secret Status (Company) now show the account admin API key requirement.
+- Offline trigger tests cover the activation error, workspace scoping and webhook ID storage.
+
 ## 0.2.0 (2026-10-19)
 
 Brings the node to Firma API 01.40.02. Saved 0.1.x workflows keep loading (checked by `npm test` against the 0.1.2 build).

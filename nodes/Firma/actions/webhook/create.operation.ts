@@ -88,7 +88,7 @@ export const fields: INodeProperties[] = [
 				name: 'workspaceId',
 				type: 'string',
 				default: '',
-				description: 'Scope webhook to a workspace. Omit for company-scoped.',
+				description: 'Workspace the webhook belongs to. Leave empty for an account-wide webhook, which needs your account admin API key (the protected workspace key).',
 				routing: {
 					send: {
 						type: 'body',
